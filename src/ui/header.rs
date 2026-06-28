@@ -2,7 +2,7 @@ use ratatui::{
     layout::Rect,
     style::{Modifier, Style},
     text::{Line, Span},
-    widgets::{Block, Borders, Paragraph},
+    widgets::Paragraph,
     Frame,
 };
 use sysinfo::System;
@@ -29,6 +29,7 @@ pub fn draw_header(f: &mut Frame, area: Rect, app: &App) {
         ("4:Net", ActivePanel::Network),
         ("5:Disk", ActivePanel::Disk),
         ("6:Proc", ActivePanel::Processes),
+        ("7:Temp", ActivePanel::Temps),
     ]
     .iter()
     .flat_map(|(label, panel)| {

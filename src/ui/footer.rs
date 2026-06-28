@@ -17,8 +17,9 @@ pub fn draw_footer(f: &mut Frame, area: Rect, app: &App) {
         ("t", "theme"),
         ("/", "search"),
         ("c/m/p/n", "sort"),
-        ("k", "kill"),
+        ("k/K", "kill"),
         ("Tab", "panel"),
+        ("1-7", "jump"),
     ];
 
     let mut spans = Vec::new();

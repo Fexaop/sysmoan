@@ -12,6 +12,7 @@ pub enum ActivePanel {
     Network,
     Disk,
     Processes,
+    Temps,
 }
 
 #[derive(Clone, PartialEq)]
@@ -116,6 +117,7 @@ impl App {
             KeyCode::Char('4') => self.active_panel = ActivePanel::Network,
             KeyCode::Char('5') => self.active_panel = ActivePanel::Disk,
             KeyCode::Char('6') => self.active_panel = ActivePanel::Processes,
+            KeyCode::Char('7') => self.active_panel = ActivePanel::Temps,
             KeyCode::Char('t') => {
                 self.theme_idx = (self.theme_idx + 1) % self.themes.len();
             }
@@ -231,6 +233,7 @@ impl App {
             ActivePanel::Network,
             ActivePanel::Disk,
             ActivePanel::Processes,
+            ActivePanel::Temps,
         ];
         let cur = panels.iter().position(|p| p == &self.active_panel).unwrap_or(0);
         let next = ((cur as i32 + dir).rem_euclid(panels.len() as i32)) as usize;

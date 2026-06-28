@@ -13,10 +13,9 @@ use crate::data::processes::SortColumn;
 pub fn draw_processes(f: &mut Frame, area: Rect, app: &mut App) {
     let sort_col = app.data.proc.sort_col.clone();
     let sort_rev = app.data.proc.sort_rev;
-    let filter_str = app.data.proc.filter.clone();
+    let _filter_str = app.data.proc.filter.clone();
     let proc_count = app.data.proc.filtered.len();
     let proc_cursor = app.proc_cursor;
-    let proc_scroll = app.proc_scroll;
     let total_mem = app.data.mem.total.max(1);
     let input_mode = app.input_mode.clone();
     let search_buf = app.search_buf.clone();

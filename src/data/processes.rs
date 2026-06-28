@@ -1,4 +1,4 @@
-use sysinfo::{ProcessesToUpdate, Signal, System};
+use sysinfo::{Signal, System};
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum SortColumn {

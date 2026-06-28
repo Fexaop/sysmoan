@@ -12,7 +12,7 @@ const HELP_LINES: &[(&str, &str)] = &[
     ("q / Ctrl+C", "Quit"),
     ("h / ?", "Toggle help"),
     ("Tab / BackTab", "Cycle panels"),
-    ("1-6", "Jump to panel"),
+    ("1-7", "Jump to panel (7=Temps)"),
     ("t", "Next color theme"),
     ("", ""),
     ("j / ↓", "Move down (processes)"),
