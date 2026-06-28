@@ -141,6 +141,11 @@ impl App {
                 self.data.proc.sort_rev = !self.data.proc.sort_rev;
                 self.data.proc.apply_filter();
             }
+            KeyCode::Char('e') => {
+                self.data.proc.toggle_tree();
+                self.proc_cursor = 0;
+                self.proc_scroll = 0;
+            }
             KeyCode::Char('/') => {
                 self.input_mode = InputMode::Search;
                 self.search_buf.clear();

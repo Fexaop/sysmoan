@@ -31,6 +31,7 @@ const HELP_LINES: &[(&str, &str)] = &[
     ("", ""),
     ("k", "Kill (SIGTERM)"),
     ("K", "Kill (SIGKILL)"),
+    ("e", "Toggle process tree"),
 ];
 
 pub fn draw_help(f: &mut Frame, app: &App) {

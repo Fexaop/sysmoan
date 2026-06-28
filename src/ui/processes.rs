@@ -13,7 +13,7 @@ use crate::data::processes::SortColumn;
 pub fn draw_processes(f: &mut Frame, area: Rect, app: &mut App) {
     let sort_col = app.data.proc.sort_col.clone();
     let sort_rev = app.data.proc.sort_rev;
-    let _filter_str = app.data.proc.filter.clone();
+    let tree_mode = app.data.proc.tree_mode;
     let proc_count = app.data.proc.filtered.len();
     let proc_cursor = app.proc_cursor;
     let total_mem = app.data.mem.total.max(1);
@@ -33,6 +33,11 @@ pub fn draw_processes(f: &mut Frame, area: Rect, app: &mut App) {
     let title_spans = vec![
         Span::styled(" Processes ", Style::default().fg(t.accent).add_modifier(Modifier::BOLD)),
         Span::styled(format!("({}) ", proc_count), Style::default().fg(t.muted)),
+        if tree_mode {
+            Span::styled("[tree] ", Style::default().fg(t.accent))
+        } else {
+            Span::raw("")
+        },
     ];
 
     let block = Block::default()
@@ -108,9 +113,16 @@ pub fn draw_processes(f: &mut Frame, area: Rect, app: &mut App) {
                 Style::default().fg(t2.fg).bg(t2.bg)
             };
 
+            let indent = if tree_mode && p.depth > 0 {
+                format!("{}└ ", "  ".repeat(p.depth.saturating_sub(1)))
+            } else {
+                String::new()
+            };
+            let name_cell = format!("{}{}", indent, p.name);
+
             let cells = vec![
                 Cell::from(p.pid.to_string()).style(Style::default().fg(t2.muted)),
-                Cell::from(p.name.clone()).style(Style::default().fg(t2.proc_name)),
+                Cell::from(name_cell).style(Style::default().fg(t2.proc_name)),
                 Cell::from(format!("{:.1}", p.cpu)).style(Style::default().fg(cpu_color)),
                 Cell::from(format!("{}", mem_pct)).style(Style::default().fg(t2.mem_color)),
                 Cell::from(format_bytes(p.mem)),

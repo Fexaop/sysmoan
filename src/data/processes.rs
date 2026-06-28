@@ -11,6 +11,7 @@ pub enum SortColumn {
 #[derive(Clone, Debug)]
 pub struct ProcInfo {
     pub pid: u32,
+    pub ppid: Option<u32>,
     pub name: String,
     pub cmd: String,
     pub cpu: f32,
@@ -18,6 +19,7 @@ pub struct ProcInfo {
     pub status: String,
     pub user: String,
     pub virtual_mem: u64,
+    pub depth: usize,
 }
 
 pub struct ProcData {
@@ -26,6 +28,7 @@ pub struct ProcData {
     pub sort_rev: bool,
     pub filter: String,
     pub filtered: Vec<ProcInfo>,
+    pub tree_mode: bool,
 }
 
 impl ProcData {
@@ -36,6 +39,7 @@ impl ProcData {
             sort_rev: false,
             filter: String::new(),
             filtered: Vec::new(),
+            tree_mode: false,
         }
     }
 
@@ -47,6 +51,7 @@ impl ProcData {
                 let cpu = p.cpu_usage() / num_cpus.max(1) as f32;
                 ProcInfo {
                     pid: p.pid().as_u32(),
+                    ppid: p.parent().map(|p| p.as_u32()),
                     name: p.name().to_string_lossy().to_string(),
                     cmd: p
                         .cmd()
@@ -61,6 +66,7 @@ impl ProcData {
                         .map(|u| u.to_string())
                         .unwrap_or_else(|| "-".to_string()),
                     virtual_mem: p.virtual_memory(),
+                    depth: 0,
                 }
             })
             .collect();
@@ -85,7 +91,9 @@ impl ProcData {
     }
 
     pub fn apply_filter(&mut self) {
-        if self.filter.is_empty() {
+        if self.tree_mode && self.filter.is_empty() {
+            self.filtered = build_tree(&self.procs);
+        } else if self.filter.is_empty() {
             self.filtered = self.procs.clone();
         } else {
             let f = self.filter.to_lowercase();
@@ -111,6 +119,11 @@ impl ProcData {
         }
     }
 
+    pub fn toggle_tree(&mut self) {
+        self.tree_mode = !self.tree_mode;
+        self.apply_filter();
+    }
+
     pub fn kill_pid(&self, pid: u32, system: &System, force: bool) -> bool {
         let sig = if force { Signal::Kill } else { Signal::Term };
         if let Some(proc) = system.process(sysinfo::Pid::from_u32(pid)) {
@@ -119,4 +132,42 @@ impl ProcData {
             false
         }
     }
+}
+
+fn build_tree(procs: &[ProcInfo]) -> Vec<ProcInfo> {
+    use std::collections::HashMap;
+
+    let pid_set: std::collections::HashSet<u32> = procs.iter().map(|p| p.pid).collect();
+    let mut children: HashMap<u32, Vec<usize>> = HashMap::new();
+    let mut roots: Vec<usize> = Vec::new();
+
+    for (i, p) in procs.iter().enumerate() {
+        match p.ppid {
+            Some(ppid) if pid_set.contains(&ppid) => {
+                children.entry(ppid).or_default().push(i);
+            }
+            _ => roots.push(i),
+        }
+    }
+
+    let mut result = Vec::with_capacity(procs.len());
+    let mut stack: Vec<(usize, usize)> = roots.into_iter().map(|i| (i, 0)).collect();
+    stack.reverse();
+
+    while let Some((idx, depth)) = stack.pop() {
+        let mut p = procs[idx].clone();
+        p.depth = depth;
+        let pid = p.pid;
+        result.push(p);
+
+        if let Some(kids) = children.get(&pid) {
+            let mut kids = kids.clone();
+            kids.reverse();
+            for k in kids {
+                stack.push((k, depth + 1));
+            }
+        }
+    }
+
+    result
 }
