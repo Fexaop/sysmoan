@@ -33,27 +33,27 @@ pub fn draw_header(f: &mut Frame, area: Rect, app: &App) {
     ]
     .iter()
     .flat_map(|(label, panel)| {
-        let style = if *panel == app.active_panel {
+        let active = *panel == app.active_panel;
+        let style = if active {
             Style::default()
-                .fg(t.header_bg)
+                .fg(t.bg)
                 .bg(t.accent)
                 .add_modifier(Modifier::BOLD)
         } else {
             Style::default().fg(t.muted)
         };
-        vec![
-            Span::raw(" "),
-            Span::styled(label.to_string(), style),
-            Span::raw(" "),
-        ]
+        vec![Span::raw(" "), Span::styled(label.to_string(), style), Span::raw(" ")]
     })
     .collect();
+
+    let cpu_pct = app.data.cpu.global_usage;
+    let mem_pct = app.data.mem.ram_pct();
 
     let mut spans = vec![
         Span::styled(
             " sysmon ",
             Style::default()
-                .fg(t.header_bg)
+                .fg(t.bg)
                 .bg(t.accent)
                 .add_modifier(Modifier::BOLD),
         ),
@@ -61,17 +61,24 @@ pub fn draw_header(f: &mut Frame, area: Rect, app: &App) {
     ];
     spans.extend(panel_tabs);
 
-    let right = format!(" {} │ up {} │ {} │ {} ", app.theme_name(), uptime, hostname, time);
+    let right = format!(
+        " CPU:{:.0}% MEM:{}% │ {} │ up {} │ {} ",
+        cpu_pct, mem_pct, hostname, uptime, time
+    );
     let right_len = right.len() as u16;
     let left_len: u16 = spans.iter().map(|s| s.content.len() as u16).sum();
     let pad = area.width.saturating_sub(left_len + right_len);
+
     spans.push(Span::raw(" ".repeat(pad as usize)));
-    spans.push(Span::styled(right, Style::default().fg(t.muted)));
+    spans.push(Span::styled(
+        right,
+        Style::default().fg(t.muted),
+    ));
 
-    let paragraph = Paragraph::new(Line::from(spans))
-        .style(Style::default().bg(t.header_bg));
-
-    f.render_widget(paragraph, area);
+    f.render_widget(
+        Paragraph::new(Line::from(spans)).style(Style::default().bg(t.header_bg)),
+        area,
+    );
 }
 
 fn format_uptime(secs: u64) -> String {
